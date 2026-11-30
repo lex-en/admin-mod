@@ -53,3 +53,10 @@ Everything with <> are placeholders.
 ?countdown <number> - Counts down from the selected number.
 
 /help, ?help, or --help - Shows a list of all current commands. Probably updated more often than this description.
+
+
+
+
+
+
+### Licensed under GNU so basically do whatever you want with the code, I don't care
