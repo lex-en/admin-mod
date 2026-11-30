@@ -54,9 +54,8 @@ Everything with <> are placeholders.
 
 /help, ?help, or --help - Shows a list of all current commands. Probably updated more often than this description.
 
-
-
-
-
-
-### Licensed under GNU so basically do whatever you want with the code, I don't care
+## Installation
+Make a folder in your trailmakers mods folder (Steam/steamapps/common/Trailmakers/mods/). Name it whatever you want, e.g "Lex_en's Admin Mod experimental". The folder name will become the name in game.
+Put main.lua into the folder.
+Start a Trailmakers server and enable the mod once from the mod list in the session settings.
+Trailmakers will handle the rest automatically (making the data_static and data_dynamic_willNotBeUploadedToWorkshop folders and making the data files)
