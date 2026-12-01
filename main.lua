@@ -3,7 +3,6 @@
 -- I will give some proper credits to the right people.
 -- The permaban feature is pretty much just Charwaaa's permaban mod. (check her out)
 -- The anti lag is inspired by the cholesterol mod. Credits to Ploxed.
--- The weapons list is taken from the "weapon pc limit" mod.
 
 -- Special thanks to:
 -- LuluFluffy
