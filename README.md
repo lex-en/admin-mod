@@ -56,6 +56,9 @@ Everything with [] are placeholders.
 
 ## Installation
 Make a folder in your trailmakers mods folder (Steam/steamapps/common/Trailmakers/mods/). Name it whatever you want, e.g "Lex_en's Admin Mod experimental". The folder name will become the name in game.
+
 Put main.lua into the folder.
+
 Start a Trailmakers server and enable the mod from the mod list in the session settings.
+
 Trailmakers will handle the rest automatically.
