@@ -69,6 +69,7 @@ local wpp = { -- the number next to the weapon is how many weapons it counts as,
     ["PFB_Dispenser_Snowball [Server]"] = 1,
     ["PFB_Dispenser_Dice [Server]"] = 1,
     ["PFB_Dispenser_BeachBalls [Server]"] = 1,
+    ["PFB_Dispenser_MetalCrates [Server]"] = 1
 }
 
 local L = function(id, k, t)
