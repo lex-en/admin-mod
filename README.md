@@ -55,10 +55,22 @@ Everything with [] are placeholders.
 /help, ?help, or --help - Shows a list of all current commands. Probably updated more often than this description.
 
 ## Installation
-Make a folder in your trailmakers mods folder (Steam/steamapps/common/Trailmakers/mods/). Name it whatever you want, e.g "Lex_en's Admin Mod experimental". The folder name will become the name in game.
+
+### Windows
+Make a folder in your Trailmakers mods folder (Steam/steamapps/common/Trailmakers/mods/). Name it whatever you want, e.g "Lex_en's Admin Mod experimental". The folder name will become the name in game.
 
 Put main.lua into the folder.
 
 Start a Trailmakers server and enable the mod from the mod list in the session settings.
 
 Trailmakers will handle the rest automatically.
+
+### Linux
+Run ```git clone https://github.com/lex-en/admin-mod.git ~/.local/share/Steam/steamapps/common/Trailmakers/mods```
+(Replace the last part with another folder if you have the game on another drive than your system drive.)
+
+Start Trailmakers.
+
+Enable the mod in the session settings.
+
+Update with ```git pull``` when in the mod folder. (Could clear your permabans, admins, and managers though so maybe just replace main.lua)
