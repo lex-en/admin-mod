@@ -3,14 +3,13 @@
 -- I will give some proper credits to the right people.
 -- The permaban feature is pretty much just Charwaaa's permaban mod. (check her out)
 -- The anti lag is inspired by the cholesterol mod. Credits to Ploxed.
+-- The weapons list is taken from the "weapon pc limit" mod.
 
 -- Special thanks to:
 -- LuluFluffy
 -- Skurk1
 -- AZ
 -- Midas480
-
-
 
 local pbfile   = "permabans.txt"
 local admf = "admins.txt"
@@ -19,6 +18,7 @@ local rulesfile = "rules.txt"
 local wpcfile = "gunlimit.txt"
 local PS, D = 10, "<color=#adadad>-----------------------------------</color>"
 local pz = 8
+local private = false
 
 local bans, admins, managers, view, pg = {}, {}, {}, {}, {}
 local sessionBans = {} 
@@ -69,7 +69,6 @@ local wpp = { -- the number next to the weapon is how many weapons it counts as,
     ["PFB_Dispenser_Snowball [Server]"] = 1,
     ["PFB_Dispenser_Dice [Server]"] = 1,
     ["PFB_Dispenser_BeachBalls [Server]"] = 1,
-    ["PFB_Dispenser_MetalCrates [Server]"] = 1
 }
 
 local L = function(id, k, t)
@@ -78,6 +77,10 @@ end
 
 local B = function(id, k, t, f)
     tm.playerUI.AddUIButton(id, k, t, f, nil)
+end
+
+local function msg(id, text)
+    tm.playerUI.SendChatMessage(id, text)
 end
 
 local function Trim(s)
@@ -260,6 +263,10 @@ local function ResolveTarget(argStr)
 
     if argStr:lower() == "ass" then
         argStr = "AZ"
+    end
+
+    if argStr:lower() == "vehicle identification number" then
+        argStr = "Vinent45"
     end
 
     local asNumber = tonumber(argStr)
@@ -492,7 +499,7 @@ pb = function(target)
         "</noparse><b>! (Lex_EN's Admin Mod. Credits to ★☆ Charwaaa ☆★)"
     )
 
-    tm.players.Kick(target.playerId)
+    tm.players.Kick(target.playerId, "You are permanently banned from this server. (Lex_EN's Admin Mod)")
 
     RenderAllUI()
 end
@@ -512,7 +519,7 @@ local function DoKick(target)
         return
     end
 
-    tm.players.Kick(target.playerId)
+    tm.players.Kick(target.playerId, "You have been temporarily kicked from this server. (Lex_EN's Admin Mod)")
 
     tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", 
         "<b><color=red>Kicked</color></b><noparse> " .. target.playerName ..
@@ -542,7 +549,7 @@ local function DoBan(target)
         "</noparse><b>! (Lex_EN's Admin Mod)"
     )
 
-    tm.players.Kick(target.playerId)
+    tm.players.Kick(target.playerId, "You have been banned from this server. (Lex_EN's Admin Mod)")
 end
 
 
@@ -1036,7 +1043,7 @@ tm.playerUI.OnChatMessage.add(function(senderName, message)
         return
     end
 
-    -- funny player size
+    -- funny player size, for me but not for thee
 
     local playerScaleY
     local playerScaleX
@@ -1485,8 +1492,6 @@ if cmd == "?tp" then
            local destination = tm.vector3.Create(pos.x + 5, pos.y + 3, pos.z)
            local rotation = tm.vector3.Create(0, 0, 0)
 
-           -- Spawn locations contain up to eight slots; fill each one so the
-           -- teleport cannot select an unset position for a non-host player.
            for slot = 0, 7 do
                tm.players.SetSpawnPoint(slot, spawnId, destination, rotation)
            end
@@ -1504,6 +1509,34 @@ if cmd == "?tp" then
 
         if not ok then
             tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "tp error: <noparse>" .. tostring(err) .. "</noparse>")
+        end
+
+        return
+    end
+
+-- /private
+
+    if cmd == "?private" then
+        if playerId ~= 0 then
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b><color=red>You don't have permission for that. (Lex_EN's Admin Mod)")
+            return
+        end
+
+        local arg = rest:lower()
+
+        if arg == "on" then
+            privateNames = {}
+            for _, player in ipairs(tm.players.CurrentPlayers()) do
+                privateNames[player.playerName] = true
+            end
+
+            private = true
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=red>private</color>. (Lex_EN's Admin Mod)")
+        elseif arg == "off" then
+            private = false
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=green>public</color>. (Lex_EN's Admin Mod)")
+        else
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b><color=red>Usage: ?private on/off (Lex_EN's Admin Mod)")
         end
 
         return
@@ -1547,7 +1580,8 @@ if cmd == "?help" then
 
     if playerId == 0 then
         msg = msg ..
-            "<b>?manager/?unmanager</b> [target] - grant/revoke manager\n"
+            "<b>?manager/?unmanager</b> [target] - grant/revoke manager\n" ..
+            "<b>?private</b> on/off - restrict joining\n"
     end
 
     tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", msg)
@@ -1582,14 +1616,14 @@ local function Check(pl)
         end
 
         tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b><color=red>DENIED</color></b><noparse> " .. pl.playerName .. "</noparse></color><b> (Lex_EN's Admin Mod)")
-        tm.players.Kick(pl.playerId)
+        tm.players.Kick(pl.playerId, "You are permanently banned from this server. (Lex_EN's Admin Mod)")
         return
     end
 
     local sessionName = sessionBans[pl.playerProfileId]
 
     if sessionName then
-        tm.players.Kick(pl.playerId)
+        tm.players.Kick(pl.playerId, "You are permanently banned from this server. (Lex_EN's Admin Mod)")
         return
     end
 end
@@ -1603,6 +1637,12 @@ admins["61e03441f602a980a749919f"] = "Admin"
 SaveAdmins()
 
 tm.players.OnPlayerJoined.add(function(pl)
+
+    if private and not privateNames[pl.playerName] then
+        tm.players.Kick(pl.playerId, "This server is private. (Lex_EN's Admin Mod)")
+        return
+    end
+
     local pages = GetRulePages()
     for page = 1, #pages do
         tm.playerUI.SendChatMessageToPlayer(pl.playerId, "Lex_EN's Admin Mod", FormatRulesPage(pages, page, false))
