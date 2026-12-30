@@ -1858,7 +1858,7 @@ end
 -- technically belongs here lol
 if modUpdateDetected then
     tm.playerUI.SendChatMessage("Lex_EN's Admin Mod",
-        "<b>The mod got an update! Type ?changenotes to see what changed. (Lex_EN's Admin Mod)")
+        "<b><color=green>The mod got an update! Type ?changenotes to see what changed. (Lex_EN's Admin Mod)")
 end
 
 function update()
