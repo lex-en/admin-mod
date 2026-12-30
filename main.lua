@@ -16,10 +16,12 @@ local admf = "admins.txt"
 local mgf = "managers.txt"
 local rulesfile = "rules.txt"
 local wpcfile = "gunlimit.txt"
+local changenotesfile = "changenotes.txt"
+local modVersionFile = "lastmodversion.txt"
+local modVersion = "1.3.2"
 local PS, D = 10, "<color=#adadad>-----------------------------------</color>"
 local pz = 8
 local private = false
-
 local bans, admins, managers, view, pg = {}, {}, {}, {}, {}
 local sessionBans = {} 
 
@@ -69,6 +71,8 @@ local wpp = { -- the number next to the weapon is how many weapons it counts as,
     ["PFB_Dispenser_Snowball [Server]"] = 1,
     ["PFB_Dispenser_Dice [Server]"] = 1,
     ["PFB_Dispenser_BeachBalls [Server]"] = 1,
+    ["PFB_RocketPod [Server]"] = 1,
+    ["PFB_RocketPad [Server]"] = 1,
 }
 
 local L = function(id, k, t)
@@ -139,6 +143,22 @@ local function FormatRulesPage(pages, page, showNextPage)
     local title = #pages > 1 and ("Rules (" .. page .. "/" .. #pages .. "):") or "Rules:"
     local nextPage = showNextPage and page < #pages and ("\nUse ?rules " .. (page + 1) .. " for more.") or ""
     return "<b>" .. title .. "</b>\n<noparse>" .. pages[page] .. "</noparse>" .. nextPage
+end
+
+local function GetChangeNotes()
+    local ok, notes = pcall(tm.os.ReadAllText_Static, changenotesfile)
+
+    if not ok or type(notes) ~= "string" then
+        return nil 
+    end
+    return Trim(notes)
+end
+
+local function HasModUpdated()
+    local ok, previousVersion = pcall(tm.os.ReadAllText_Dynamic, modVersionFile)
+    local updated = not ok or Trim(previousVersion) ~= modVersion
+    pcall(tm.os.WriteAllText_Dynamic, modVersionFile, modVersion)
+    return updated
 end
 
 local function finite(v)
@@ -377,6 +397,16 @@ local function Info(id, n)
     pg[id] = p
 
     return t, p, t > 1 and " (Page " .. p .. "/" .. t .. ")" or ""
+end
+
+local function privateon()
+    privateNames = {}
+    for _, player in ipairs(tm.players.CurrentPlayers()) do
+        privateNames[player.playerName] = true
+    end
+
+    private = true
+    tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=red>private</color>. (Lex_EN's Admin Mod)")
 end
 
 local function DrawPermabanSection(id)
@@ -724,6 +754,24 @@ tm.playerUI.OnChatMessage.add(function(senderName, message)
         end
 
         countdown = {nextNumber = number, nextTick = tm.os.GetRealtimeSinceStartup() + 1}
+        return
+    end
+
+
+    -- /changenotes
+
+    if cmd == "?changenotes" then
+        local notes = GetChangeNotes()
+        if notes == nil then
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b><color=red>Could not read the change notes. (Lex_EN's Admin Mod)")
+            return
+        end
+        if notes == "" then
+            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>No change notes have been added yet. (Lex_EN's Admin Mod)")
+            return
+        end
+
+        tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Change notes:</b>\n" .. notes)
         return
     end
 
@@ -1524,17 +1572,18 @@ if cmd == "?tp" then
 
         local arg = rest:lower()
 
-        if arg == "on" then
-            privateNames = {}
-            for _, player in ipairs(tm.players.CurrentPlayers()) do
-                privateNames[player.playerName] = true
+        if arg == "" then
+            if private == false then
+                privateon()
+            else
+                private = false
+                tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=green>public</color>. (Lex_EN's Admin Mod)")
             end
-
-            private = true
-            tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=red>private</color>. (Lex_EN's Admin Mod)")
         elseif arg == "off" then
             private = false
             tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b>Server is now <color=green>public</color>. (Lex_EN's Admin Mod)")
+        elseif arg == "on" then
+            privateon()
         else
             tm.playerUI.SendChatMessage("Lex_EN's Admin Mod", "<b><color=red>Usage: ?private on/off (Lex_EN's Admin Mod)")
         end
@@ -1542,12 +1591,12 @@ if cmd == "?tp" then
         return
     end
 
-
 -- /help
 
 if cmd == "?help" then
     local msg = "<b><color=#def6ff>Commands:</color></b> target = name/ID from ?list\n" ..
         "<b>?rules</b> [page] - rules\n" ..
+        "<b>?changenotes</b> - mod updates\n" ..
         "<b>?list</b> [page] - show player IDs\n" ..
         "?countdown 1-20 - countdown\n" ..
         "<b>?tp</b> [target] - teleport\n"
@@ -1628,6 +1677,8 @@ local function Check(pl)
     end
 end
 
+local modUpdateDetected = HasModUpdated()
+
 LoadBans()
 LoadAdmins()
 LoadManagers()
@@ -1661,9 +1712,7 @@ tm.players.OnPlayerLeft.add(function(pl)
     RenderAllUI()
 end)
 
-for _, pl in ipairs(tm.players.CurrentPlayers()) do
-    Check(pl)
-end
+for _, pl in ipairs(tm.players.CurrentPlayers()) do Check(pl) end
 
 RenderAllUI()
 
@@ -1806,6 +1855,11 @@ end
 
 -- Updates
 
+-- technically belongs here lol
+if modUpdateDetected then
+    tm.playerUI.SendChatMessage("Lex_EN's Admin Mod",
+        "<b>The mod got an update! Type ?changenotes to see what changed. (Lex_EN's Admin Mod)")
+end
 
 function update()
     if countdown then
